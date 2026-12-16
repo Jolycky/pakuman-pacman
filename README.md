@@ -2,3 +2,19 @@
 ![image](https://github.com/Jolycky/pakuman-pacman/assets/126927999/8edb8f9c-1b7c-486b-9e27-6ffce9e3e8c5)
 
 A Pacman Clone Game Multiplayer
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://127.0.0.1:5173
+npm run build    # typecheck + production build in dist/
+```
+
+## Controls
+
+| Player | Keys |
+|---|---|
+| P1 | W A S D |
+| P2 | Arrow keys |
+| Start / retry | Enter or click |

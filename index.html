@@ -14,8 +14,19 @@
         <div id="menu-main" class="panel">
           <button data-mode="solo">Solo</button>
           <button data-mode="local">Local 2P</button>
-          <button data-mode="online" disabled>Online 2P (soon)</button>
+          <button data-show="menu-online">Online 2P</button>
           <button data-show="menu-controls">Controls</button>
+        </div>
+
+        <div id="menu-online" class="panel" hidden>
+          <button id="host-btn">Host a room</button>
+          <form id="join-form" class="join">
+            <input id="join-code" maxlength="4" placeholder="CODE" autocomplete="off"
+              autocapitalize="characters" spellcheck="false" aria-label="Room code" />
+            <button type="submit">Join</button>
+          </form>
+          <p id="online-status" class="status" aria-live="polite">Host is P1 (red). Guest is P2 (blue).</p>
+          <button data-show="menu-main" data-leave>Back</button>
         </div>
 
         <div id="menu-controls" class="panel" hidden>

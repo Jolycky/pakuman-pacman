@@ -81,6 +81,47 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.join {
+  display: flex;
+  gap: 8px;
+}
+
+.join input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  color: yellow;
+  background: black;
+  border: 2px solid #342dca;
+}
+
+.join input:focus {
+  border-color: yellow;
+  outline: none;
+}
+
+.status {
+  align-self: center;
+  margin: 0;
+  max-width: 22em;
+  font-size: 10px;
+  text-align: center;
+  color: #ccc;
+}
+
+.status strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: normal;
+  letter-spacing: 4px;
+  color: yellow;
+}
+
 table {
   font-size: 12px;
   border-spacing: 16px 8px;

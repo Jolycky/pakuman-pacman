@@ -13,6 +13,7 @@ Show how this project was steered: what was asked, what Kiro did with it, and wh
 | 3 | "start phase 0 and 1" | git backup, then the Vite + TS rewrite with the bug fixes, a headless browser check | `16652cd`, `a9d4b4d` |
 | 4 | a goal loop (auto-nudge) | kept going: game loop, state snapshot, menu | `77f2396` |
 | 5 | "add TDD documentation, progressive, before/after" | tests for phases 1-3, phase 4 done test-first, these docs | `0a5d0aa`, `f49eeac` |
+| 6 | goal loop | phase 5 online rooms, test-first, checked with two real browsers | see `git log` |
 
 ## Habits that worked
 

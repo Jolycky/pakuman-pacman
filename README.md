@@ -20,6 +20,14 @@ npm run build    # typecheck + production build in dist/
 | Retry | Enter |
 | Menu | Esc |
 
+## Modes
+
+| Mode | How |
+|---|---|
+| Solo | one player, WASD or arrows |
+| Local 2P | one keyboard, WASD vs arrows |
+| Online 2P | Host a room, share the 4-letter code; the friend picks Join |
+
 ## Tests
 
 ```bash

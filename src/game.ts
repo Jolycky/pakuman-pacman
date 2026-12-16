@@ -7,7 +7,10 @@ import { sound } from "./sound";
 import type { Phase, State } from "./state";
 
 export type Art = { pacman: HTMLImageElement; ghost: HTMLImageElement };
-export type Mode = "solo" | "local";
+/** host = runs the real game online, guest = only sends keys and draws what the host sends. */
+export type Mode = "solo" | "local" | "host" | "guest";
+
+const isRestartKey = (code: string) => code === "Enter" || code === "Space";
 
 const STEP_MS = 1000 / FPS;
 const MAX_STEPS_PER_FRAME = 5; // after a stall, skip ahead instead of fast-forwarding
@@ -39,6 +42,10 @@ export class Game {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly art: Art;
   private readonly onMenu: () => void;
+
+  /** Online hooks, set by main.ts. Guest -> host: key codes. Host -> guest: state. */
+  onSend?: (code: string) => void;
+  onState?: (state: State) => void;
 
   constructor(ctx: CanvasRenderingContext2D, art: Art, onMenu: () => void) {
     this.ctx = ctx;
@@ -82,6 +89,8 @@ export class Game {
         steps++;
       }
       if (steps === MAX_STEPS_PER_FRAME) behind = 0;
+      // Send at most once per frame, not once per tick, to keep traffic low.
+      if (this.mode === "host" && this.phase !== "menu" && steps > 0) this.onState?.(this.toState());
       this.draw();
       requestAnimationFrame(frame);
     };
@@ -95,17 +104,33 @@ export class Game {
       this.toMenu();
       return true;
     }
+    if (this.mode === "guest") {
+      if (!(code in KEYS) && !isRestartKey(code)) return false;
+      this.onSend?.(code);
+      return true;
+    }
     if (this.phase !== "playing") {
-      if (code !== "Enter" && code !== "Space") return false;
+      if (!isRestartKey(code)) return false;
       this.play(this.mode);
       return true;
     }
     const binding = KEYS[code];
     if (!binding) return false;
-    // In solo, both WASD and arrows steer the one player.
-    const player = Math.min(binding[0], this.players.length - 1);
+    // Only local 2P splits the keyboard. Solo and online host: both key sets steer P1.
+    const player = this.mode === "local" ? binding[0] : 0;
     this.setInput(player, binding[1]);
     return true;
+  }
+
+  /** Host only: a key the guest pressed. The guest is always P2. */
+  handleRemoteKey(code: string): void {
+    if (this.mode !== "host") return;
+    if (this.phase !== "playing") {
+      if (isRestartKey(code)) this.play("host");
+      return;
+    }
+    const binding = KEYS[code];
+    if (binding) this.setInput(1, binding[1]);
   }
 
   setInput(player: number, dir: Dir): void {
@@ -138,6 +163,7 @@ export class Game {
 
   /** One fixed game tick: move, eat, check hits. Public so tests can drive it. */
   step(): void {
+    if (this.mode === "guest") return; // the host decides everything
     const active = this.players.filter((p) => !p.isOut);
     for (const p of active) {
       p.update(this.grid);

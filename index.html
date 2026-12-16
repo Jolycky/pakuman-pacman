@@ -6,8 +6,30 @@
     <title>Pakuman</title>
   </head>
   <body>
-    <canvas id="game"></canvas>
-    <p>P1: WASD / P2: Arrow keys / Enter: start</p>
+    <main class="stage">
+      <canvas id="game"></canvas>
+
+      <div id="menu" class="menu">
+        <h1>PAKUMAN</h1>
+        <div id="menu-main" class="panel">
+          <button data-mode="solo">Solo</button>
+          <button data-mode="local">Local 2P</button>
+          <button data-mode="online" disabled>Online 2P (soon)</button>
+          <button data-show="menu-controls">Controls</button>
+        </div>
+
+        <div id="menu-controls" class="panel" hidden>
+          <table>
+            <tr><td>P1</td><td>W A S D</td></tr>
+            <tr><td>P2</td><td>Arrows</td></tr>
+            <tr><td>Solo</td><td>Either set</td></tr>
+            <tr><td>Retry</td><td>Enter</td></tr>
+            <tr><td>Menu</td><td>Esc</td></tr>
+          </table>
+          <button data-show="menu-main">Back</button>
+        </div>
+      </div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

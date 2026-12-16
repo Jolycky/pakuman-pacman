@@ -2,6 +2,7 @@ import { delta, Dir, DIRS, FPS, TILE } from "./constants";
 import { COLS, isWall, ROWS, type Grid } from "./map";
 import { Mover } from "./mover";
 import type { Pacman } from "./pacman";
+import type { GhostState } from "./state";
 
 // Where each ghost sits in ghost.png (300x236).
 const SPRITES = [
@@ -72,6 +73,14 @@ export class Ghost extends Mover {
     this.x = this.spawnX;
     this.y = this.spawnY;
     this.direction = Dir.Right;
+  }
+
+  toState(): GhostState {
+    return { x: this.x, y: this.y, direction: this.direction };
+  }
+
+  fromState(s: GhostState): void {
+    Object.assign(this, s);
   }
 
   /** The closest player within range, else the current corner. */

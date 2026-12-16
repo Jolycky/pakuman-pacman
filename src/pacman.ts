@@ -1,6 +1,7 @@
 import { Dir, TILE } from "./constants";
 import { EMPTY, FOOD, type Grid } from "./map";
 import { Mover } from "./mover";
+import type { PacState } from "./state";
 
 const FRAMES = 7; // animations.gif is a 140x20 strip of 7 frames
 const TICKS_PER_FRAME = 3; // about 100 ms at 30 fps
@@ -8,7 +9,7 @@ const TICKS_PER_FRAME = 3; // about 100 ms at 30 fps
 export class Pacman extends Mover {
   nextDirection: Dir = Dir.Right;
   score = 0;
-  private frame = 0;
+  frame = 0;
   private tick = 0;
   private readonly spawnX: number;
   private readonly spawnY: number;
@@ -25,6 +26,15 @@ export class Pacman extends Mover {
     this.y = this.spawnY;
     this.direction = Dir.Right;
     this.nextDirection = Dir.Right;
+  }
+
+  toState(): PacState {
+    const { x, y, direction, nextDirection, score, frame } = this;
+    return { x, y, direction, nextDirection, score, frame };
+  }
+
+  fromState(s: PacState): void {
+    Object.assign(this, s);
   }
 
   update(grid: Grid): void {

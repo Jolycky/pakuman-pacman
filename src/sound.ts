@@ -11,7 +11,11 @@ const effects = {
 
 export const sound = {
   startMusic(): void {
+    music.currentTime = 0;
     music.play().catch(() => {});
+  },
+  stopMusic(): void {
+    music.pause();
   },
   play(name: keyof typeof effects): void {
     const a = new Audio(effects[name]);

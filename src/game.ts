@@ -4,11 +4,20 @@ import { countFood, newGrid, type Grid } from "./map";
 import { Pacman } from "./pacman";
 import { drawFood, drawHud, drawOverlay, drawWalls, HEIGHT, WIDTH } from "./render";
 import { sound } from "./sound";
+import type { Phase, State } from "./state";
 
 export type Art = { pacman: HTMLImageElement; ghost: HTMLImageElement };
-type Phase = "ready" | "playing" | "over" | "won";
+export type Mode = "solo" | "local";
 
 const START_LIVES = 3;
+const STEP_MS = 1000 / FPS;
+const MAX_STEPS_PER_FRAME = 5; // after a stall, skip ahead instead of fast-forwarding
+
+const SPAWNS = [
+  { x: TILE, y: TILE },
+  { x: 18 * TILE, y: TILE },
+];
+const GHOST_TILES = [[9, 10], [11, 10], [9, 11], [11, 11]];
 
 const KEYS: Record<string, [player: number, dir: Dir]> = {
   KeyW: [0, Dir.Up],
@@ -27,51 +36,109 @@ export class Game {
   private ghosts: Ghost[] = [];
   private lives = START_LIVES;
   private foodLeft = 0;
-  private phase: Phase = "ready";
+  private phase: Phase = "menu";
+  private mode: Mode = "solo";
   private readonly ctx: CanvasRenderingContext2D;
   private readonly art: Art;
+  private readonly onMenu: () => void;
 
-  constructor(ctx: CanvasRenderingContext2D, art: Art) {
+  constructor(ctx: CanvasRenderingContext2D, art: Art, onMenu: () => void) {
     this.ctx = ctx;
     this.art = art;
-    this.newRound();
+    this.onMenu = onMenu;
+    this.reset(2);
   }
 
   /** Fresh map, players and ghosts. */
-  private newRound(): void {
+  private reset(playerCount: number): void {
     this.grid = newGrid();
     this.foodLeft = countFood(this.grid);
     this.lives = START_LIVES;
-    this.players = [new Pacman(TILE, TILE), new Pacman(18 * TILE, TILE)];
-    const spawns = [[9, 10], [11, 10], [9, 11], [11, 11]];
-    this.ghosts = spawns.map(([col, row], i) => new Ghost(col * TILE, row * TILE, i, 6 + i));
+    this.players = SPAWNS.slice(0, playerCount).map((s) => new Pacman(s.x, s.y));
+    this.ghosts = GHOST_TILES.map(([col, row], i) => new Ghost(col * TILE, row * TILE, i, 6 + i));
   }
 
+  play(mode: Mode): void {
+    this.mode = mode;
+    this.reset(mode === "solo" ? 1 : 2);
+    this.phase = "playing";
+    sound.startMusic();
+  }
+
+  toMenu(): void {
+    this.phase = "menu";
+    sound.stopMusic();
+    this.onMenu();
+  }
+
+  /** Fixed-step loop: game speed is the same on 60 Hz and 144 Hz screens. */
   run(): void {
-    setInterval(() => {
-      if (this.phase === "playing") this.update();
+    let last = performance.now();
+    let behind = 0;
+    const frame = (now: number) => {
+      behind += now - last;
+      last = now;
+      let steps = 0;
+      while (behind >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
+        if (this.phase === "playing") this.update();
+        behind -= STEP_MS;
+        steps++;
+      }
+      if (steps === MAX_STEPS_PER_FRAME) behind = 0;
       this.draw();
-    }, 1000 / FPS);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   /** Returns true if the key was used, so the page can skip scrolling. */
   handleKey(code: string): boolean {
+    if (this.phase === "menu") return false;
+    if (code === "Escape") {
+      this.toMenu();
+      return true;
+    }
     if (this.phase !== "playing") {
       if (code !== "Enter" && code !== "Space") return false;
-      this.start();
+      this.play(this.mode);
       return true;
     }
     const binding = KEYS[code];
     if (!binding) return false;
-    this.players[binding[0]].nextDirection = binding[1];
+    // In solo, both WASD and arrows steer the one player.
+    const player = Math.min(binding[0], this.players.length - 1);
+    this.setInput(player, binding[1]);
     return true;
   }
 
-  start(): void {
-    if (this.phase === "playing") return;
-    if (this.phase !== "ready") this.newRound();
-    this.phase = "playing";
-    sound.startMusic();
+  setInput(player: number, dir: Dir): void {
+    const p = this.players[player];
+    if (p) p.nextDirection = dir;
+  }
+
+  toState(): State {
+    return {
+      grid: this.grid.map((row) => [...row]),
+      players: this.players.map((p) => p.toState()),
+      ghosts: this.ghosts.map((g) => g.toState()),
+      lives: this.lives,
+      foodLeft: this.foodLeft,
+      phase: this.phase,
+    };
+  }
+
+  fromState(s: State): void {
+    this.grid = s.grid;
+    this.lives = s.lives;
+    this.foodLeft = s.foodLeft;
+    this.phase = s.phase;
+    while (this.players.length < s.players.length) {
+      const spawn = SPAWNS[this.players.length];
+      this.players.push(new Pacman(spawn.x, spawn.y));
+    }
+    this.players.length = s.players.length;
+    s.players.forEach((p, i) => this.players[i].fromState(p));
+    s.ghosts.forEach((g, i) => this.ghosts[i]?.fromState(g));
   }
 
   private update(): void {
@@ -112,14 +179,15 @@ export class Game {
     this.players.forEach((p) => p.draw(ctx, art.pacman));
     drawHud(ctx, this.players.map((p) => p.score), this.lives, art.pacman);
 
-    if (this.phase === "ready") drawOverlay(ctx, "PAKUMAN", "PRESS ENTER");
-    if (this.phase === "over") drawOverlay(ctx, "GAME OVER", "ENTER TO RETRY");
+    if (this.phase === "over") drawOverlay(ctx, "GAME OVER", "ENTER: RETRY / ESC: MENU");
     if (this.phase === "won") drawOverlay(ctx, "CLEARED!", this.winnerText());
   }
 
   private winnerText(): string {
-    const [a, b] = this.players.map((p) => p.score);
-    if (a === b) return "TIE - ENTER TO REPLAY";
-    return `P${a > b ? 1 : 2} WINS - ENTER TO REPLAY`;
+    const scores = this.players.map((p) => p.score);
+    if (scores.length === 1) return `SCORE ${scores[0]} / ENTER: REPLAY`;
+    const [a, b] = scores;
+    if (a === b) return "TIE / ENTER: REPLAY";
+    return `P${a > b ? 1 : 2} WINS / ENTER: REPLAY`;
   }
 }

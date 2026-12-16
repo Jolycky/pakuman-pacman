@@ -6,19 +6,86 @@
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  place-items: center;
   background: black;
-  color: #aaa;
+  color: white;
   font-family: "Emulogic", monospace;
-  font-size: 10px;
+}
+
+.stage {
+  position: relative;
+  line-height: 0;
 }
 
 canvas {
   /* Scale up to fit the window, keeping the 420x500 shape. */
-  width: min(95vw, calc(85vh * 420 / 500), 840px);
+  width: min(95vw, calc(92vh * 420 / 500), 840px);
   image-rendering: pixelated;
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  line-height: 1.4;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.menu[hidden],
+.panel[hidden] {
+  display: none;
+}
+
+h1 {
+  margin: 0;
+  color: yellow;
+  font-size: clamp(24px, 6vw, 44px);
+  font-weight: normal;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 60%;
+}
+
+button {
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: white;
+  background: #342dca;
+  border: 2px solid #342dca;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: black;
+  color: yellow;
+  border-color: yellow;
+  outline: none;
+}
+
+button:disabled {
+  background: #222;
+  border-color: #222;
+  color: #777;
+  cursor: not-allowed;
+}
+
+table {
+  font-size: 12px;
+  border-spacing: 16px 8px;
+}
+
+td:first-child {
+  color: yellow;
 }

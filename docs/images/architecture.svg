@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+  <title>Pakuman architecture: modules and online data flow</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffd400"/>
+    </marker>
+    <style>
+      .box { fill: #0b0b2a; stroke: #342dca; stroke-width: 2; rx: 6; }
+      .core { fill: #14145a; stroke: #6b66ff; }
+      .ui { stroke: #2aa0ff; }
+      .net { stroke: #ff5a5a; }
+      .t { fill: #ffffff; }
+      .s { fill: #9a9ac8; font-size: 11px; }
+      .h { fill: #ffd400; font-size: 16px; font-weight: bold; }
+      .line { stroke: #ffd400; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .dash { stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect width="960" height="520" fill="#000"/>
+
+  <!-- left: modules -->
+  <text x="24" y="34" class="h">Modules (src/)</text>
+
+  <rect x="24" y="52" width="170" height="52" class="box ui"/>
+  <text x="38" y="74" class="t">main.ts</text>
+  <text x="38" y="92" class="s">menu, keys, wiring</text>
+
+  <rect x="232" y="52" width="170" height="52" class="box core"/>
+  <text x="246" y="74" class="t">game.ts</text>
+  <text x="246" y="92" class="s">rules, loop, modes</text>
+
+  <rect x="440" y="52" width="150" height="52" class="box net"/>
+  <text x="454" y="74" class="t">net.ts</text>
+  <text x="454" y="92" class="s">PeerJS session</text>
+
+  <rect x="440" y="132" width="150" height="52" class="box net"/>
+  <text x="454" y="154" class="t">protocol.ts</text>
+  <text x="454" y="172" class="s">checks peer data</text>
+
+  <rect x="232" y="132" width="170" height="52" class="box"/>
+  <text x="246" y="154" class="t">state.ts</text>
+  <text x="246" y="172" class="s">game as plain data</text>
+
+  <rect x="24" y="132" width="170" height="52" class="box ui"/>
+  <text x="38" y="154" class="t">render · sound</text>
+  <text x="38" y="172" class="s">canvas, audio</text>
+
+  <rect x="140" y="222" width="130" height="52" class="box"/>
+  <text x="154" y="244" class="t">pacman.ts</text>
+  <text x="154" y="262" class="s">turn, eat, lives</text>
+
+  <rect x="300" y="222" width="130" height="52" class="box"/>
+  <text x="314" y="244" class="t">ghost.ts</text>
+  <text x="314" y="262" class="s">BFS chase</text>
+
+  <rect x="220" y="304" width="130" height="46" class="box"/>
+  <text x="234" y="324" class="t">mover.ts</text>
+  <text x="234" y="340" class="s">shared movement</text>
+
+  <rect x="220" y="376" width="130" height="46" class="box"/>
+  <text x="234" y="396" class="t">map.ts</text>
+  <text x="234" y="412" class="s">maze, isWall</text>
+
+  <rect x="24" y="222" width="100" height="46" class="box"/>
+  <text x="38" y="242" class="t">best.ts</text>
+  <text x="38" y="258" class="s">best score</text>
+
+  <path d="M194 78 H228" class="line"/>
+  <path d="M194 78 C 300 20, 420 20, 440 70" class="line"/>
+  <path d="M515 104 V128" class="line"/>
+  <path d="M317 104 V128" class="line"/>
+  <path d="M232 92 C 200 110, 140 110, 110 128" class="line"/>
+  <path d="M290 104 C 260 180, 220 190, 205 218" class="line"/>
+  <path d="M345 104 C 360 180, 365 190, 365 218" class="line"/>
+  <path d="M232 98 C 150 140, 80 190, 74 218" class="line"/>
+  <path d="M205 274 L 265 300" class="line"/>
+  <path d="M365 274 L 305 300" class="line"/>
+  <path d="M285 350 V372" class="line"/>
+  <text x="372" y="292" class="s">extends</text>
+
+  <!-- tests strip -->
+  <rect x="24" y="446" width="566" height="50" class="box" style="stroke:#3fbf5f"/>
+  <text x="38" y="468" class="t">54 Vitest tests + browser smoke test in CI</text>
+  <text x="38" y="486" class="s">unit: map, pacman, ghost, game, lives, online, polish, protocol</text>
+
+  <!-- right: online -->
+  <text x="630" y="34" class="h">Online 2P</text>
+
+  <rect x="630" y="60" width="300" height="120" class="box core"/>
+  <text x="646" y="84" class="t">HOST browser (P1, red)</text>
+  <text x="646" y="106" class="s">runs step() 30 times a second</text>
+  <text x="646" y="124" class="s">owns the only real game state</text>
+  <text x="646" y="142" class="s">handleRemoteKey(code) steers P2</text>
+  <text x="646" y="160" class="s">sends toState() each frame</text>
+
+  <rect x="630" y="320" width="300" height="104" class="box ui"/>
+  <text x="646" y="344" class="t">GUEST browser (P2, blue)</text>
+  <text x="646" y="366" class="s">runs no game logic</text>
+  <text x="646" y="384" class="s">parseMessage() then fromState()</text>
+  <text x="646" y="402" class="s">sends only key codes</text>
+
+  <path d="M720 316 V186" class="line"/>
+  <text x="636" y="256" class="t" text-anchor="end">key codes</text>
+  <path d="M840 186 V316" class="line"/>
+  <text x="852" y="256" class="t">state</text>
+
+  <rect x="660" y="440" width="240" height="56" class="box dash" style="stroke:#9a9ac8"/>
+  <text x="676" y="462" class="s">PeerJS cloud: only introduces</text>
+  <text x="676" y="480" class="s">the browsers (room code = id)</text>
+  <path d="M780 440 V428" class="line dash"/>
+</svg>

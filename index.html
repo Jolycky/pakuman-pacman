@@ -1,42 +1,49 @@
-<!DOCTYPE html>
-<html>
-<head>
-	<title>Start Game</title>
-	<style>
-		body {
-			background-color: black;
-			color: white;
-			font-family: Arial, sans-serif;
-			text-align: center;
-		}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pakuman</title>
+  </head>
+  <body>
+    <main class="stage">
+      <canvas id="game" role="img" aria-label="Pakuman game board">Pakuman needs a browser with canvas support.</canvas>
 
-		button {
-			background-color: white;
-			color: black;
-			border: none;
-			padding: 10px 20px;
-			font-size: 24px;
-			cursor: pointer;
-			transition: background-color 0.3s ease;
-		}
+      <div id="menu" class="menu">
+        <h1>PAKUMAN</h1>
+        <div id="menu-main" class="panel">
+          <button data-mode="solo">Solo</button>
+          <button data-mode="local">Local 2P</button>
+          <button data-show="menu-online">Online 2P</button>
+          <button data-show="menu-controls">Controls</button>
+        </div>
 
-		button:hover {
-			background-color: gray;
-		}
-	</style>
-</head>
-<body>
-	<h1>Welcome to Pakuman</h1>
-	<button onclick="playAudio()">Start Game</button>
-<audio id="bg-audio" src="./assets/sounds/250-milliseconds-of-silence.mp3" autoplay loop></audio>
+        <div id="menu-online" class="panel" hidden>
+          <button id="host-btn">Host a room</button>
+          <form id="join-form" class="join">
+            <input id="join-code" maxlength="4" placeholder="CODE" autocomplete="off"
+              autocapitalize="characters" spellcheck="false" aria-label="Room code" />
+            <button type="submit">Join</button>
+          </form>
+          <p id="online-status" class="status" aria-live="polite">Host is P1 (red). Guest is P2 (blue).</p>
+          <button data-show="menu-main" data-leave>Back</button>
+        </div>
 
-<script>
-function playAudio() {
-  const bgAudio = document.getElementById("bg-audio");
-  bgAudio.play();
-  window.location.href = "pacman.html";
-}
-
-</script>
-</body>
+        <div id="menu-controls" class="panel" hidden>
+          <table>
+            <caption>Controls</caption>
+            <tr><th scope="row">P1</th><td>W A S D</td></tr>
+            <tr><th scope="row">P2</th><td>Arrows</td></tr>
+            <tr><th scope="row">Solo</th><td>Either set</td></tr>
+            <tr><th scope="row">Pause</th><td>P</td></tr>
+            <tr><th scope="row">Mute</th><td>M</td></tr>
+            <tr><th scope="row">Retry</th><td>Enter</td></tr>
+            <tr><th scope="row">Menu</th><td>Esc</td></tr>
+          </table>
+          <button data-show="menu-main">Back</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

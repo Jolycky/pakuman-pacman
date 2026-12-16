@@ -9,7 +9,6 @@ import type { Phase, State } from "./state";
 export type Art = { pacman: HTMLImageElement; ghost: HTMLImageElement };
 export type Mode = "solo" | "local";
 
-const START_LIVES = 3;
 const STEP_MS = 1000 / FPS;
 const MAX_STEPS_PER_FRAME = 5; // after a stall, skip ahead instead of fast-forwarding
 
@@ -34,7 +33,6 @@ export class Game {
   private grid: Grid = newGrid();
   private players: Pacman[] = [];
   private ghosts: Ghost[] = [];
-  private lives = START_LIVES;
   private foodLeft = 0;
   private phase: Phase = "menu";
   private mode: Mode = "solo";
@@ -53,7 +51,6 @@ export class Game {
   private reset(playerCount: number): void {
     this.grid = newGrid();
     this.foodLeft = countFood(this.grid);
-    this.lives = START_LIVES;
     this.players = SPAWNS.slice(0, playerCount).map((s) => new Pacman(s.x, s.y));
     this.ghosts = GHOST_TILES.map(([col, row], i) => new Ghost(col * TILE, row * TILE, i, 6 + i));
   }
@@ -121,7 +118,6 @@ export class Game {
       grid: this.grid.map((row) => [...row]),
       players: this.players.map((p) => p.toState()),
       ghosts: this.ghosts.map((g) => g.toState()),
-      lives: this.lives,
       foodLeft: this.foodLeft,
       phase: this.phase,
     };
@@ -129,7 +125,6 @@ export class Game {
 
   fromState(s: State): void {
     this.grid = s.grid;
-    this.lives = s.lives;
     this.foodLeft = s.foodLeft;
     this.phase = s.phase;
     while (this.players.length < s.players.length) {
@@ -143,30 +138,30 @@ export class Game {
 
   /** One fixed game tick: move, eat, check hits. Public so tests can drive it. */
   step(): void {
-    for (const p of this.players) {
+    const active = this.players.filter((p) => !p.isOut);
+    for (const p of active) {
       p.update(this.grid);
       if (p.eat(this.grid)) {
         this.foodLeft--;
         sound.play("munch");
       }
     }
-    for (const g of this.ghosts) g.update(this.grid, this.players);
+    for (const g of this.ghosts) g.update(this.grid, active);
 
-    if (this.ghosts.some((g) => this.players.some((p) => g.touches(p)))) {
-      this.loseLife();
-    } else if (this.foodLeft === 0) {
-      this.phase = "won";
-    }
+    const caught = active.filter((p) => this.ghosts.some((g) => g.touches(p)));
+    if (caught.length > 0) this.catchPlayers(caught);
+
+    if (this.players.every((p) => p.isOut)) this.phase = "over";
+    else if (this.foodLeft === 0) this.phase = "won";
   }
 
-  private loseLife(): void {
-    this.lives--;
+  /** Each caught player loses a life and goes home. Ghosts go home too, for a fair restart. */
+  private catchPlayers(caught: Pacman[]): void {
     sound.play("death");
-    if (this.lives <= 0) {
-      this.phase = "over";
-      return;
+    for (const p of caught) {
+      p.lives--;
+      p.reset();
     }
-    this.players.forEach((p) => p.reset());
     this.ghosts.forEach((g) => g.reset());
   }
 
@@ -177,8 +172,8 @@ export class Game {
     drawWalls(ctx, this.grid);
     drawFood(ctx, this.grid);
     this.ghosts.forEach((g) => g.draw(ctx, art.ghost));
-    this.players.forEach((p) => p.draw(ctx, art.pacman));
-    drawHud(ctx, this.players.map((p) => p.score), this.lives, art.pacman);
+    this.players.filter((p) => !p.isOut).forEach((p) => p.draw(ctx, art.pacman));
+    drawHud(ctx, this.players.map((p) => ({ score: p.score, lives: p.lives })), art.pacman);
 
     if (this.phase === "over") drawOverlay(ctx, "GAME OVER", "ENTER: RETRY / ESC: MENU");
     if (this.phase === "won") drawOverlay(ctx, "CLEARED!", this.winnerText());

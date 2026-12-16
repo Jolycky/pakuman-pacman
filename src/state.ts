@@ -10,6 +10,7 @@ export type PacState = {
   direction: Dir;
   nextDirection: Dir;
   score: number;
+  lives: number;
   frame: number;
 };
 
@@ -19,7 +20,6 @@ export type State = {
   grid: Grid;
   players: PacState[];
   ghosts: GhostState[];
-  lives: number;
   foodLeft: number;
   phase: Phase;
 };

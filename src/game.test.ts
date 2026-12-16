@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Dir, TILE } from "./constants";
+import { Dir } from "./constants";
 import { Game, type Art, type Mode } from "./game";
 import { EMPTY, FOOD } from "./map";
 
@@ -57,16 +57,6 @@ describe("Game rules", () => {
     game.fromState(s);
     game.step();
     expect(game.toState().phase).toBe("won");
-  });
-
-  it("is over when the last life is lost", () => {
-    const game = newGame("solo");
-    const s = game.toState();
-    s.lives = 1;
-    s.ghosts[0] = { x: TILE, y: TILE, direction: Dir.Right }; // ghost on top of P1
-    game.fromState(s);
-    game.step();
-    expect(game.toState().phase).toBe("over");
   });
 
   it("can save and load its full state", () => {

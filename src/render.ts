@@ -41,25 +41,32 @@ export function drawFood(ctx: CanvasRenderingContext2D, grid: Grid): void {
   }
 }
 
+const ICON = 14;
+
+/** One row per player: score on the left, lives on the right (or OUT). */
 export function drawHud(
   ctx: CanvasRenderingContext2D,
-  scores: number[],
-  lives: number,
+  players: { score: number; lives: number }[],
   pacSprite: CanvasImageSource,
 ): void {
-  const top = ROWS * TILE;
+  const rowHeight = HUD_HEIGHT / players.length;
   ctx.font = "10px Emulogic";
-  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  scores.forEach((score, i) => {
+  players.forEach(({ score, lives }, i) => {
+    const y = ROWS * TILE + rowHeight * (i + 0.5);
     ctx.fillStyle = PLAYER_COLORS[i];
-    ctx.fillText(`P${i + 1} ${score}`, 6, top + 12 + i * 16);
+    ctx.textAlign = "left";
+    ctx.fillText(`P${i + 1} ${score}`, 6, y);
+    if (lives <= 0) {
+      ctx.textAlign = "right";
+      ctx.fillText("OUT", WIDTH - 6, y);
+      return;
+    }
+    for (let n = 0; n < lives; n++) {
+      const x = WIDTH - 6 - (n + 1) * (ICON + 2);
+      ctx.drawImage(pacSprite, 2 * TILE, 0, TILE, TILE, x, y - ICON / 2, ICON, ICON);
+    }
   });
-  ctx.fillStyle = "white";
-  ctx.fillText("LIVES", WIDTH - 6 - 3 * TILE - 64, top + HUD_HEIGHT / 2);
-  for (let i = 0; i < lives; i++) {
-    ctx.drawImage(pacSprite, 2 * TILE, 0, TILE, TILE, WIDTH - 6 - (3 - i) * TILE, top + (HUD_HEIGHT - TILE) / 2, TILE, TILE);
-  }
 }
 
 /** Dim the board and show a title plus a hint line. */

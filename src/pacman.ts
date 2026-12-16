@@ -5,10 +5,12 @@ import type { PacState } from "./state";
 
 const FRAMES = 7; // animations.gif is a 140x20 strip of 7 frames
 const TICKS_PER_FRAME = 3; // about 100 ms at 30 fps
+export const START_LIVES = 3;
 
 export class Pacman extends Mover {
   nextDirection: Dir = Dir.Right;
   score = 0;
+  lives = START_LIVES;
   frame = 0;
   private tick = 0;
   private readonly spawnX: number;
@@ -20,6 +22,11 @@ export class Pacman extends Mover {
     this.spawnY = spawnY;
   }
 
+  /** Out of lives: off the board, ghosts ignore them. */
+  get isOut(): boolean {
+    return this.lives <= 0;
+  }
+
   /** Back to spawn after a death. Score is kept. */
   reset(): void {
     this.x = this.spawnX;
@@ -29,8 +36,8 @@ export class Pacman extends Mover {
   }
 
   toState(): PacState {
-    const { x, y, direction, nextDirection, score, frame } = this;
-    return { x, y, direction, nextDirection, score, frame };
+    const { x, y, direction, nextDirection, score, lives, frame } = this;
+    return { x, y, direction, nextDirection, score, lives, frame };
   }
 
   fromState(s: PacState): void {

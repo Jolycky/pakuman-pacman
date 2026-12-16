@@ -17,4 +17,16 @@ npm run build    # typecheck + production build in dist/
 |---|---|
 | P1 | W A S D |
 | P2 | Arrow keys |
-| Start / retry | Enter or click |
+| Retry | Enter |
+| Menu | Esc |
+
+## Tests
+
+```bash
+npm test             # once
+npm run test:watch   # on every save
+```
+
+## Learn how it was built
+
+Start at [docs/learn/README.md](docs/learn/README.md): a step-by-step guide from the original college code to now, with before/after code and the TDD steps.

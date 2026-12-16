@@ -46,9 +46,9 @@ git log --oneline
 
 ## Try it
 
-1. Open `src/game.ts`, change something, and save.
+1. Open `game.js` (the original file at this point), change something, and save.
 2. Run `git diff` to see your change.
-3. Run `git checkout -- src/game.ts` to throw it away.
+3. Run `git checkout -- game.js` to throw it away.
 
 ## With Kiro
 

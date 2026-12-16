@@ -50,6 +50,21 @@ describe("Ghost", () => {
     }
   });
 
+  // A ghost only turns on exact tiles. If its speed did not divide TILE evenly,
+  // it would never be on an exact tile, never turn, and get stuck on the first wall.
+  it("keeps roaming the maze instead of getting stuck", () => {
+    const grid = newGrid();
+    const g = new Ghost(9 * TILE, 10 * TILE, 0, 6);
+    // No players: the ghost wanders from corner to corner (it switches corners every 10 s).
+    // With players, it would stop on the first one it reaches, which is a catch, not a bug.
+    const visited = new Set<string>();
+    for (let i = 0; i < 3000; i++) {
+      g.update(grid, []);
+      visited.add(`${g.col},${g.row}`);
+    }
+    expect(visited.size).toBeGreaterThan(20);
+  });
+
   it("does not start any timer", () => {
     const spy = vi.spyOn(globalThis, "setInterval");
     new Ghost(9 * TILE, 10 * TILE, 0, 6);

@@ -1,6 +1,7 @@
 import "./style.css";
 import { Game, type Mode } from "./game";
 import { normalizeCode, Session } from "./net";
+import { sound } from "./sound";
 import { HEIGHT, WIDTH } from "./render";
 
 const img = (file: string) =>
@@ -71,24 +72,28 @@ async function main(): Promise<void> {
 
   const openSession = (role: "host" | "guest") => {
     leaveOnline();
+    // Every callback checks `session === s`: a room you already left must not start a game.
     const s: Session = new Session({
       onReady: () => {
+        if (session !== s) return;
         if (role === "host") game.onState = (state) => s.send({ t: "state", s: state });
         else game.onSend = (code) => s.send({ t: "key", code });
         startGame(role);
       },
       onMessage: (m) => {
+        if (session !== s) return;
         if (role === "guest" && m.t === "state") game.fromState(m.s);
         if (role === "host" && m.t === "key") game.handleRemoteKey(m.code);
       },
-      onClose: () => onlineError("The other player left."),
-      onError: onlineError,
+      onClose: () => session === s && onlineError("The other player left."),
+      onError: (text) => session === s && onlineError(text),
     });
     session = s;
     return s;
   };
 
   byId("host-btn").addEventListener("click", () => {
+    sound.unlock();
     status.textContent = "Opening a room...";
     openSession("host").host((code) => {
       status.innerHTML = `Share this code. Waiting for player 2...<strong>${code}</strong>`;
@@ -100,9 +105,10 @@ async function main(): Promise<void> {
     const input = byId<HTMLInputElement>("join-code");
     const code = normalizeCode(input.value);
     if (code.length !== 4) {
-      status.textContent = "Type the 4-letter code from the host.";
+      status.textContent = "Type the 4-character code from the host.";
       return;
     }
+    sound.unlock();
     status.textContent = `Joining ${code}...`;
     openSession("guest").join(code);
   });

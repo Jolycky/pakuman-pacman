@@ -12,7 +12,7 @@ const SPRITES = [
   { x: 176, y: 121 },
 ];
 const SPRITE_W = 124;
-const SPRITE_H = 116;
+const SPRITE_H = 115; // bottom row starts at y=121 in a 236 px image: 121 + 115 = 236
 
 // Corners ghosts wander to when no player is close.
 const CORNERS = [

@@ -6,7 +6,7 @@
 |---|---|
 | Solo | 1 player, WASD or arrows |
 | Local 2P | 2 players, one keyboard |
-| Online 2P | host gets a room code (e.g. `PAKU-4821`), friend joins with it |
+| Online 2P | host gets a 4-character room code (e.g. `KNU4`), friend joins with it |
 
 ## Stack
 
@@ -57,7 +57,6 @@ src/
   pacman.ts
   ghost.ts
   map.ts
-  input.ts       // keys -> player input
   net.ts         // PeerJS host/join
   render.ts
 public/assets/   // existing img, sounds, fonts

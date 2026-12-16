@@ -107,4 +107,4 @@ If a test still passes after you break the thing it guards, the test is wrong.
 
 You asked for "tdd documentation" partway through the work. Phases 1 to 3 already existed, so Kiro wrote these tests afterwards and said so openly, instead of pretending they came first. From phase 4 on, tests come first (chapter 6).
 
-**What to check:** do the "Try it" step above for at least one test in each file.
+**What to check:** do the same kind of check in each test file: break one line the test guards, watch the test fail, then undo it.

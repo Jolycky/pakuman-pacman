@@ -2,7 +2,7 @@
 
 This folder tells the story of turning a college Pac-Man clone into a tested, multiplayer browser game. Each chapter is one step. Read them in order: each one builds on the last.
 
-Every chapter has the same parts:
+Most chapters use these parts (chapter 7 is a summary and skips some):
 
 | Part | What it gives you |
 |---|---|
@@ -58,7 +58,7 @@ npm run build        # typecheck + production build
 
 ## Commit history
 
-Each phase has its own commit, so you can see exactly what changed:
+Each phase has a commit (phases 2 and 3 share one), so you can see exactly what changed:
 
 ```bash
 git log --oneline

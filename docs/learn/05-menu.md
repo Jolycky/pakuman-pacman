@@ -20,7 +20,11 @@ Pick a mode before playing: Solo, Local 2P, Online 2P (later), and Controls.
 <button onclick="playAudio()">Start Game</button>
 <audio src="./assets/sounds/250-milliseconds-of-silence.mp3" autoplay loop></audio>
 <script>
-function playAudio() { bgAudio.play(); window.location.href = "pacman.html"; }
+function playAudio() {
+  const bgAudio = document.getElementById("bg-audio");
+  bgAudio.play();
+  window.location.href = "pacman.html";
+}
 </script>
 ```
 
@@ -73,7 +77,7 @@ Why HTML and not drawn on the canvas?
 
 ## Proof
 
-The browser smoke test checks this flow:
+The browser smoke test (`scripts/smoke.mjs`, run in CI and with `npm run test:browser`) checks this flow:
 
 ```
 focused:             "Solo"   (first button has focus on load)
@@ -90,6 +94,6 @@ Add a "Quit to title" hint to the game-over overlay in `src/game.ts` (`drawOverl
 
 ## With Kiro
 
-Kiro greyed out the Online button instead of hiding it, so the menu shape is final now and phase 5 only has to enable it.
+Kiro greyed out the Online button instead of hiding it, so the menu shape stayed the same. Phase 5 then turned it into a full Online panel: Host a room, a code box, and Join (chapter 8).
 
 **What to check:** use the whole menu with the keyboard only, without touching the mouse.

@@ -127,6 +127,16 @@ table {
   border-spacing: 16px 8px;
 }
 
-td:first-child {
+caption {
+  margin-bottom: 8px;
+  color: #aaa;
+}
+
+th {
+  font-weight: normal;
+  text-align: left;
+}
+
+th[scope="row"] {
   color: yellow;
 }

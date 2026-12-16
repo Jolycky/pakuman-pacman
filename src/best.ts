@@ -11,15 +11,19 @@ const KEY = "pakuman.best";
 
 export function createBest(store: KeyValueStore): Best {
   const get = () => {
-    const n = Number.parseInt(store.getItem(KEY) ?? "", 10);
-    return Number.isFinite(n) && n > 0 ? n : 0;
+    const n = Number(store.getItem(KEY)); // whole value must be a number: "42junk" -> NaN
+    return Number.isInteger(n) && n > 0 ? n : 0;
   };
   return {
     get,
     record(score) {
       if (score <= get()) return false;
-      store.setItem(KEY, String(score));
-      return true;
+      try {
+        store.setItem(KEY, String(score));
+        return true;
+      } catch {
+        return false; // storage full or blocked: never stop the game over it
+      }
     },
   };
 }
@@ -28,7 +32,9 @@ export function createBest(store: KeyValueStore): Best {
 export function browserStore(): KeyValueStore {
   try {
     const ls = globalThis.localStorage;
-    ls.setItem("pakuman.check", "1");
+    const probe = "pakuman.probe";
+    ls.setItem(probe, "1");
+    ls.removeItem(probe);
     return ls;
   } catch {
     const data = new Map<string, string>();

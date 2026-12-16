@@ -179,7 +179,7 @@ Feature: **a 2-second shield after respawn**, so a ghost waiting at spawn cannot
 
 1. **Red.** In `src/lives.test.ts`, write a test: catch P1, put a ghost on P1's spawn, `step()` once, and expect `lives` to still be `2`. Run it and watch it fail.
 2. **Green.** Add `shieldTicks` to `Pacman`. Set it to `60` in `reset()`, count it down in `update()`, and skip shielded players in the `caught` filter.
-3. Add `shieldTicks` to `PacState`, otherwise the "save and load" test will fail. That failure is the test doing its job.
+3. Write one more test: set `shieldTicks` to 30, then `toState()`, `fromState()` into a new game, and expect 30. It fails until you add `shieldTicks` to `PacState`. (The existing save/load test would *not* catch this, because a field missing from both snapshots still compares equal.)
 4. **Refactor.** Make the sprite blink while shielded.
 
 ## With Kiro

@@ -25,10 +25,15 @@ Small things players expect: pause with **P**, mute with **M**, and a best solo 
 `src/polish.test.ts` imports `createBest` from `src/best.ts`. That file did not exist yet. Without it, the whole test file would crash on import, and you would see *one* error instead of *eight* clear failures. So the first version of `best.ts` was a stub that returns wrong answers on purpose:
 
 ```ts
+export type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
+export type Best = { get(): number; record(score: number): boolean };
+
 export function createBest(_store: KeyValueStore): Best {
   return { get: () => -1, record: () => false };
 }
 ```
+
+The types are real from the start. Only the behavior is fake. That way the test file compiles and every test can fail on its own check.
 
 ```
      × pauses and resumes with P

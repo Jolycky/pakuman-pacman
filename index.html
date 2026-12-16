@@ -7,7 +7,7 @@
   </head>
   <body>
     <main class="stage">
-      <canvas id="game"></canvas>
+      <canvas id="game" role="img" aria-label="Pakuman game board">Pakuman needs a browser with canvas support.</canvas>
 
       <div id="menu" class="menu">
         <h1>PAKUMAN</h1>
@@ -31,13 +31,14 @@
 
         <div id="menu-controls" class="panel" hidden>
           <table>
-            <tr><td>P1</td><td>W A S D</td></tr>
-            <tr><td>P2</td><td>Arrows</td></tr>
-            <tr><td>Solo</td><td>Either set</td></tr>
-            <tr><td>Pause</td><td>P</td></tr>
-            <tr><td>Mute</td><td>M</td></tr>
-            <tr><td>Retry</td><td>Enter</td></tr>
-            <tr><td>Menu</td><td>Esc</td></tr>
+            <caption>Controls</caption>
+            <tr><th scope="row">P1</th><td>W A S D</td></tr>
+            <tr><th scope="row">P2</th><td>Arrows</td></tr>
+            <tr><th scope="row">Solo</th><td>Either set</td></tr>
+            <tr><th scope="row">Pause</th><td>P</td></tr>
+            <tr><th scope="row">Mute</th><td>M</td></tr>
+            <tr><th scope="row">Retry</th><td>Enter</td></tr>
+            <tr><th scope="row">Menu</th><td>Esc</td></tr>
           </table>
           <button data-show="menu-main">Back</button>
         </div>

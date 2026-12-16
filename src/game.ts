@@ -33,6 +33,9 @@ const KEYS: Record<string, [player: number, dir: Dir]> = {
   ArrowRight: [1, Dir.Right],
 };
 
+/** Own keys only. A plain KEYS[code] would find inherited names like "toString". */
+const bindingFor = (code: string) => (Object.hasOwn(KEYS, code) ? KEYS[code] : undefined);
+
 export class Game {
   private grid: Grid = newGrid();
   private players: Pacman[] = [];
@@ -118,7 +121,7 @@ export class Game {
       return true;
     }
     if (this.mode === "guest") {
-      if (!(code in KEYS) && !isRestartKey(code) && code !== "KeyP") return false;
+      if (!bindingFor(code) && !isRestartKey(code) && code !== "KeyP") return false;
       this.onSend?.(code);
       return true;
     }
@@ -132,7 +135,7 @@ export class Game {
       this.play(this.mode);
       return true;
     }
-    const binding = KEYS[code];
+    const binding = bindingFor(code);
     if (!binding) return false;
     // Only local 2P splits the keyboard. Solo and online host: both key sets steer P1.
     const player = this.mode === "local" ? binding[0] : 0;
@@ -149,7 +152,7 @@ export class Game {
       if (isRestartKey(code)) this.play("host");
       return;
     }
-    const binding = KEYS[code];
+    const binding = bindingFor(code);
     if (binding) this.setInput(1, binding[1]);
   }
 

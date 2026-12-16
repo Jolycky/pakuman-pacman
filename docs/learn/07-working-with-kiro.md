@@ -12,15 +12,15 @@ Show how this project was steered: what was asked, what Kiro did with it, and wh
 | 2 | "save this plan as PLAN.md" | wrote `PLAN.md` | `16652cd` |
 | 3 | "start phase 0 and 1" | git backup, then the Vite + TS rewrite with the bug fixes, a headless browser check | `16652cd`, `a9d4b4d` |
 | 4 | a goal loop (auto-nudge) | kept going: game loop, state snapshot, menu | `77f2396` |
-| 5 | "add TDD documentation, progressive, before/after" | tests for phases 1-3, phase 4 done test-first, these docs | `0a5d0aa`, `f49eeac` |
+| 5 | "add TDD documentation, progressive, before/after" | tests for phases 1-3 (`0a5d0aa`), phase 4 test-first (`f49eeac`), these docs (`8d72845`, later chapters in `5286526` and `3b3be63`) | see left |
 | 6 | goal loop | phase 5 online rooms, test-first, checked with two real browsers | see `git log` |
 
 ## Habits that worked
 
 1. **Plan before code.** `PLAN.md` fixed the scope ("don't overengineer"). Every later choice could be checked against it.
-2. **One commit per phase.** Each step can be read alone (`git show <hash>`) and undone alone.
+2. **One commit per step.** Mostly one per phase (phases 2 and 3 share `77f2396`). Each can be read alone (`git show <hash>`) and undone alone.
 3. **Small phases, in an order that matters.** The state snapshot (phase 2) came before online play (phase 5), because online play is built on it.
-4. **Proof every time.** Each phase ended with `npm run build`, the tests, and a real browser run with screenshots, not just "it compiles".
+4. **Proof every time.** Phase 0 was only a backup, checked with `git log`. From phase 1 on, each phase ended with `npm run build`, a real browser run with screenshots, and (from the test suite onward) `npm test`.
 
 ## Where you still have to look
 

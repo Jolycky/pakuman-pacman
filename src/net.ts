@@ -1,5 +1,5 @@
 import Peer, { type DataConnection } from "peerjs";
-import type { State } from "./state";
+import { parseMessage, type Message } from "./protocol";
 
 /**
  * One online session over PeerJS (WebRTC, browser to browser).
@@ -7,12 +7,10 @@ import type { State } from "./state";
  * after that, game data goes straight between them.
  */
 
-const PREFIX = "pakuman-v1-"; // keeps our room ids apart from other PeerJS apps
+const PREFIX = "pakuman-v1-"; // the PeerJS id is PREFIX + code, to keep apart from other apps
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I mix-ups
 const CODE_LENGTH = 4;
-const JOIN_TIMEOUT_MS = 10_000;
-
-export type Message = { t: "state"; s: State } | { t: "key"; code: string };
+const CONNECT_TIMEOUT_MS = 10_000;
 
 export function makeCode(): string {
   let code = "";
@@ -47,10 +45,21 @@ export class Session {
     peer.on("open", () => onCode(code));
     peer.on("connection", (conn) => {
       if (this.conn) {
-        conn.on("open", () => conn.close()); // room is full
+        // Room is full: say so, then hang up.
+        conn.on("open", () => {
+          conn.send({ t: "full" } satisfies Message);
+          setTimeout(() => conn.close(), 500);
+        });
         return;
       }
       this.attach(conn);
+      // A guest that never finishes connecting must not block the room forever.
+      setTimeout(() => {
+        if (this.conn === conn && !conn.open) {
+          conn.close();
+          this.conn = undefined;
+        }
+      }, CONNECT_TIMEOUT_MS);
     });
     peer.on("error", (err) => {
       if (err.type === "unavailable-id") {
@@ -65,7 +74,7 @@ export class Session {
   join(code: string): void {
     const peer = new Peer();
     this.peer = peer;
-    const timer = setTimeout(() => this.fail("No answer. Check the code."), JOIN_TIMEOUT_MS);
+    const timer = setTimeout(() => this.fail("No answer. Check the code."), CONNECT_TIMEOUT_MS);
     peer.on("open", () => {
       const conn = peer.connect(PREFIX + code, { reliable: true, serialization: "json" });
       conn.on("open", () => clearTimeout(timer));
@@ -90,7 +99,13 @@ export class Session {
   private attach(conn: DataConnection): void {
     this.conn = conn;
     conn.on("open", () => this.h.onReady());
-    conn.on("data", (data) => this.h.onMessage(data as Message));
+    conn.on("data", (data) => {
+      const m = parseMessage(data);
+      if (!m) return; // broken or hostile data is dropped, never applied
+      if (m.t === "full") this.fail("That room is full.");
+      else this.h.onMessage(m);
+    });
+    conn.on("error", () => this.fail("Connection lost."));
     conn.on("close", () => {
       if (this.closed) return;
       this.close();

@@ -43,10 +43,12 @@ describe("Pause", () => {
     expect(game.toState().players[0].nextDirection).not.toBe(1);
   });
 
-  it("lets the online guest pause too", () => {
-    const game = newGame("host");
-    game.handleRemoteKey("KeyP");
-    expect(game.toState().phase).toBe("paused");
+  it("lets the online guest pause too (guest key -> host)", () => {
+    const host = newGame("host");
+    const guest = newGame("guest");
+    guest.onSend = (code) => host.handleRemoteKey(code); // stands in for the network
+    guest.handleKey("KeyP");
+    expect(host.toState().phase).toBe("paused");
   });
 });
 
@@ -54,6 +56,21 @@ describe("Best score", () => {
   it("starts at 0, and treats junk in storage as 0", () => {
     expect(createBest(memoryStore()).get()).toBe(0);
     expect(createBest(memoryStore({ "pakuman.best": "lol" })).get()).toBe(0);
+  });
+
+  // Found in code review: parseInt("42junk") is 42.
+  it("treats partly numeric junk as 0", () => {
+    expect(createBest(memoryStore({ "pakuman.best": "42junk" })).get()).toBe(0);
+  });
+
+  it("keeps the game running when storage refuses to save", () => {
+    const full: KeyValueStore = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("QuotaExceededError");
+      },
+    };
+    expect(createBest(full).record(10)).toBe(false);
   });
 
   it("saves only a higher score, and says when it is a new record", () => {

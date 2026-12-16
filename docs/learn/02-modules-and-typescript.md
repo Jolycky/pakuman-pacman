@@ -101,12 +101,12 @@ if (this.isAligned()) {
 }
 ```
 
-Ghost speed is 2 px and a tile is 20 px, so a ghost is aligned every 10 ticks. That is the reason the special cases are no longer needed. The test `never ends up inside a wall` runs a ghost for 3000 ticks to prove it.
+Ghost speed is 2 px and a tile is 20 px, so a ghost is aligned every 10 ticks. That is the reason the special cases are no longer needed. The tests `never ends up inside a wall` and `keeps roaming the maze instead of getting stuck` run a ghost for 3000 ticks to prove it.
 
 ## Try it
 
 1. In `src/ghost.ts`, change `TILE / 10` to `TILE / 7`. Ghosts now never land exactly on a tile.
-2. Run `npm test`. Watch `never ends up inside a wall` or the chase test fail.
+2. Run `npm test`. Watch `keeps roaming the maze instead of getting stuck` fail: the ghost reaches its first wall and stops for good.
 3. Change it back.
 
 This shows why the speed must divide the tile size evenly.

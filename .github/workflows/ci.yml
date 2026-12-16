@@ -31,6 +31,18 @@ jobs:
         run: npm run test:coverage
       - name: Build
         run: npm run build
+      - name: Browser smoke test (menu, solo, local 2P, pause)
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          node scripts/smoke.mjs http://127.0.0.1:4173/ smoke-screens
+      - name: Upload smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screens
+          path: smoke-screens/
+          retention-days: 14
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
         with:

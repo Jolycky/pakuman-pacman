@@ -2,7 +2,7 @@
 
 ## Goal
 
-Two people on two computers play the same game. One player hosts a room and gets a 4-letter code. The other types the code to join.
+Two people on two computers play the same game. One player hosts a room and gets a 4-character code (letters and digits, like `KNU4`). The other types the code to join.
 
 ## New words
 
@@ -35,7 +35,7 @@ What gets sent:
 | Direction | Message | How often |
 |---|---|---|
 | guest -> host | `{ t: "key", code: "ArrowLeft" }` | on each key press |
-| host -> guest | `{ t: "state", s: State }` | once per screen frame, about 1.5 KB |
+| host -> guest | `{ t: "state", s: State }` | at most once per screen frame, only when a tick ran; about 1.5 KB |
 
 ## Step 1: RED (tests first)
 
@@ -94,7 +94,7 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";  // no 0/O or 1/I mix-ups
 
 host(onCode) {
   const code = makeCode();
-  const peer = new Peer(PREFIX + code);       // the room code IS the peer id
+  const peer = new Peer(PREFIX + code);       // the PeerJS id is PREFIX + code, e.g. pakuman-v1-KNU4
   peer.on("open", () => onCode(code));
   peer.on("connection", (conn) => { if (this.conn) { /* full */ } else this.attach(conn); });
   peer.on("error", (err) => { if (err.type === "unavailable-id") { /* code taken: new code */ } });

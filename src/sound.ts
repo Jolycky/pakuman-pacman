@@ -18,7 +18,7 @@ let muted = store.getItem(MUTE_KEY) === "1";
 export const sound = {
   startMusic(): void {
     if (!canPlay()) return;
-    music ??= Object.assign(new Audio(url("Pacma.mp3")), { loop: true, volume: 0.4 });
+    music ??= Object.assign(new Audio(url("music.m4a")), { loop: true, volume: 0.4 });
     music.currentTime = 0;
     if (!muted) music.play().catch(() => {});
   },

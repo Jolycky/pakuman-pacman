@@ -108,7 +108,7 @@ And every incoming message now goes through `parseMessage()`. It checks the type
 
 ## Step 5: releases
 
-`.github/workflows/release.yml` runs when a tag like `v2.0.0` is pushed. It runs typecheck, unit tests and build again (the browser smoke test already ran in CI on the PR), zips `dist/`, and publishes a GitHub Release. The notes come from `docs/releases/<tag>.md`, followed by GitHub's list of merged PRs.
+`.github/workflows/release.yml` runs when a tag like `v2.0.0` is pushed. It runs typecheck, unit tests and build again (the browser smoke test already ran in CI on the PR), zips `dist/`, and publishes a GitHub Release. The notes come from `docs/releases/<tag>.md` when that file exists, or a short default note when it does not. GitHub's list of merged PRs is added after either one.
 
 ```bash
 git tag v2.0.0

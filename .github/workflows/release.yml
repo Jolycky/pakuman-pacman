@@ -29,7 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Hand-written notes from docs/releases/<tag>.md when present; GitHub's
+          # generated list of merged PRs is appended either way.
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Play it: https://pakuman.vercel.app"; fi
           gh release create "$GITHUB_REF_NAME" "pakuman-${GITHUB_REF_NAME}.zip" \
             --title "Pakuman $GITHUB_REF_NAME" \
-            --generate-notes \
-            --notes "Play it: https://pakuman.vercel.app"
+            --generate-notes "$@"

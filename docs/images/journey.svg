@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12">
+  <title>Pakuman v1 to v2: phases and test count</title>
+  <style>
+    .h { fill: #ffd400; font-size: 16px; font-weight: bold; }
+    .t { fill: #fff; }
+    .s { fill: #9a9ac8; font-size: 11px; }
+    .bar { fill: #3fbf5f; }
+    .n { fill: #3fbf5f; font-size: 12px; font-weight: bold; }
+    .dot { fill: #ffd400; }
+    .tdd { fill: #ff5a5a; }
+  </style>
+  <rect width="960" height="330" fill="#000"/>
+  <text x="24" y="32" class="h">From college project to v2</text>
+  <text x="24" y="52" class="s">green bars = unit tests passing after each step ·  red dot = built test-first (TDD)</text>
+
+  <line x1="60" y1="250" x2="920" y2="250" stroke="#342dca" stroke-width="4"/>
+
+  <!-- v1 -->
+  <circle cx="60" cy="250" r="9" fill="#9a9ac8"/>
+  <text x="60" y="280" class="t" text-anchor="middle">v1</text>
+  <text x="60" y="296" class="s" text-anchor="middle">college</text>
+  <text x="60" y="312" class="s" text-anchor="middle">0 tests</text>
+
+  <!-- P0 -->
+  <circle cx="155" cy="250" r="8" class="dot"/>
+  <text x="155" y="280" class="t" text-anchor="middle">P0</text>
+  <text x="155" y="296" class="s" text-anchor="middle">git backup</text>
+
+  <!-- P1 -->
+  <circle cx="250" cy="250" r="8" class="dot"/>
+  <text x="250" y="280" class="t" text-anchor="middle">P1</text>
+  <text x="250" y="296" class="s" text-anchor="middle">TS rewrite</text>
+  <text x="250" y="312" class="s" text-anchor="middle">11 bugs fixed</text>
+
+  <!-- P2-3 -->
+  <circle cx="345" cy="250" r="8" class="dot"/>
+  <text x="345" y="280" class="t" text-anchor="middle">P2-3</text>
+  <text x="345" y="296" class="s" text-anchor="middle">loop + menu</text>
+
+  <!-- tests -->
+  <rect x="425" y="184" width="30" height="58" class="bar"/>
+  <text x="440" y="178" class="n" text-anchor="middle">22</text>
+  <circle cx="440" cy="250" r="8" class="dot"/>
+  <text x="440" y="280" class="t" text-anchor="middle">tests</text>
+  <text x="440" y="296" class="s" text-anchor="middle">pin old code</text>
+
+  <!-- P4 -->
+  <rect x="520" y="170" width="30" height="72" class="bar"/>
+  <text x="535" y="164" class="n" text-anchor="middle">27</text>
+  <circle cx="535" cy="250" r="8" class="tdd"/>
+  <text x="535" y="280" class="t" text-anchor="middle">P4</text>
+  <text x="535" y="296" class="s" text-anchor="middle">lives/player</text>
+
+  <!-- P5 -->
+  <rect x="615" y="146" width="30" height="96" class="bar"/>
+  <text x="630" y="140" class="n" text-anchor="middle">36</text>
+  <circle cx="630" cy="250" r="8" class="tdd"/>
+  <text x="630" y="280" class="t" text-anchor="middle">P5</text>
+  <text x="630" y="296" class="s" text-anchor="middle">online rooms</text>
+
+  <!-- P6 -->
+  <rect x="710" y="126" width="30" height="116" class="bar"/>
+  <text x="725" y="120" class="n" text-anchor="middle">44</text>
+  <circle cx="725" cy="250" r="8" class="tdd"/>
+  <text x="725" y="280" class="t" text-anchor="middle">P6</text>
+  <text x="725" y="296" class="s" text-anchor="middle">pause, best</text>
+
+  <!-- review -->
+  <rect x="805" y="100" width="30" height="142" class="bar"/>
+  <text x="820" y="94" class="n" text-anchor="middle">54</text>
+  <circle cx="820" cy="250" r="8" class="tdd"/>
+  <text x="820" y="280" class="t" text-anchor="middle">review</text>
+  <text x="820" y="296" class="s" text-anchor="middle">peer checks</text>
+
+  <!-- P7 -->
+  <circle cx="910" cy="250" r="10" fill="#ffd400" stroke="#fff" stroke-width="2"/>
+  <text x="910" y="280" class="t" text-anchor="middle">P7</text>
+  <text x="910" y="296" class="s" text-anchor="middle">deploy</text>
+  <text x="910" y="312" class="s" text-anchor="middle">v2.0.0</text>
+</svg>

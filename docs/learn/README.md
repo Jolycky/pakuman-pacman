@@ -27,6 +27,7 @@ Most chapters use these parts (chapter 7 is a summary and skips some):
 | 7 | [Working with Kiro](07-working-with-kiro.md) | all | how to steer an AI helper and check its work |
 | 8 | [Online rooms](08-online-rooms.md) | 5 | one host is the boss, the guest only draws |
 | 9 | [Polish](09-polish.md) | 6 | stubs, fake stores, pause and best score |
+| 10 | [Code review, CI/CD and releases](10-review-ci-release.md) | 7 | ship it, automate the checks, never trust peer data |
 
 ## TDD in one page
 

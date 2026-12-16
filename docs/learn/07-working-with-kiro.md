@@ -13,7 +13,11 @@ Show how this project was steered: what was asked, what Kiro did with it, and wh
 | 3 | "start phase 0 and 1" | git backup, then the Vite + TS rewrite with the bug fixes, a headless browser check | `16652cd`, `a9d4b4d` |
 | 4 | a goal loop (auto-nudge) | kept going: game loop, state snapshot, menu | `77f2396` |
 | 5 | "add TDD documentation, progressive, before/after" | tests for phases 1-3 (`0a5d0aa`), phase 4 test-first (`f49eeac`), these docs (`8d72845`, later chapters in `5286526` and `3b3be63`) | see left |
-| 6 | goal loop | phase 5 online rooms, test-first, checked with two real browsers | see `git log` |
+| 6 | goal loop | phase 5 online rooms, test-first, checked with two real browsers | `5286526` |
+| 7 | goal loop | phase 6 pause, mute, best score, test-first | `3b3be63` |
+| 8 | "cut music to a loop and deploy" | 3-minute AAC loop, Vercel production deploy | `7d825e6` |
+| 9 | "GitHub release, CI/CD, unit testing and automation" | CI, Release and Dependabot workflows, PR to the old repo with both histories kept | `8997ed0` and later |
+| 10 | "update README and releases with what I learned, generate images" | new README, release notes, screenshots and diagrams, chapter 10 | see `git log` |
 
 ## Habits that worked
 

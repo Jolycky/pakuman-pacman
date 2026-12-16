@@ -26,7 +26,7 @@ const CORNER_SWITCH_TICKS = FPS * 10;
 type Tile = { col: number; row: number };
 
 /** Breadth-first search. Returns the first step on the shortest path. */
-function firstStep(grid: Grid, from: Tile, to: Tile): Dir | undefined {
+export function firstStep(grid: Grid, from: Tile, to: Tile): Dir | undefined {
   if (from.col === to.col && from.row === to.row) return undefined;
   const seen = new Set([from.row * COLS + from.col]);
   const queue: (Tile & { first: Dir })[] = [];

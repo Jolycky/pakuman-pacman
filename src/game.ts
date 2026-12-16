@@ -80,7 +80,7 @@ export class Game {
       last = now;
       let steps = 0;
       while (behind >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
-        if (this.phase === "playing") this.update();
+        if (this.phase === "playing") this.step();
         behind -= STEP_MS;
         steps++;
       }
@@ -141,7 +141,8 @@ export class Game {
     s.ghosts.forEach((g, i) => this.ghosts[i]?.fromState(g));
   }
 
-  private update(): void {
+  /** One fixed game tick: move, eat, check hits. Public so tests can drive it. */
+  step(): void {
     for (const p of this.players) {
       p.update(this.grid);
       if (p.eat(this.grid)) {

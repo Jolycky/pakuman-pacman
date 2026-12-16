@@ -70,7 +70,7 @@ export function drawHud(
 }
 
 /** Dim the board and show a title plus a hint line. */
-export function drawOverlay(ctx: CanvasRenderingContext2D, title: string, hint: string): void {
+export function drawOverlay(ctx: CanvasRenderingContext2D, title: string, hint: string, note?: string): void {
   const mid = (ROWS * TILE) / 2;
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
   ctx.fillRect(0, 0, WIDTH, ROWS * TILE);
@@ -82,4 +82,8 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, title: string, hint: 
   ctx.fillStyle = "white";
   ctx.font = "10px Emulogic";
   ctx.fillText(hint, WIDTH / 2, mid + 20);
+  if (note) {
+    ctx.fillStyle = "yellow";
+    ctx.fillText(note, WIDTH / 2, mid + 44);
+  }
 }

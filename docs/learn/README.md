@@ -26,6 +26,7 @@ Every chapter has the same parts:
 | 6 | [TDD for real: lives per player](06-tdd-lives-per-player.md) | 4 | red, green, refactor, with the real output |
 | 7 | [Working with Kiro](07-working-with-kiro.md) | all | how to steer an AI helper and check its work |
 | 8 | [Online rooms](08-online-rooms.md) | 5 | one host is the boss, the guest only draws |
+| 9 | [Polish](09-polish.md) | 6 | stubs, fake stores, pause and best score |
 
 ## TDD in one page
 

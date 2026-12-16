@@ -1,3 +1,4 @@
+import { browserStore, createBest, type Best } from "./best";
 import { Dir, FPS, TILE } from "./constants";
 import { Ghost } from "./ghost";
 import { countFood, newGrid, type Grid } from "./map";
@@ -42,15 +43,23 @@ export class Game {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly art: Art;
   private readonly onMenu: () => void;
+  private readonly best: Best;
+  private newBest = false;
 
   /** Online hooks, set by main.ts. Guest -> host: key codes. Host -> guest: state. */
   onSend?: (code: string) => void;
   onState?: (state: State) => void;
 
-  constructor(ctx: CanvasRenderingContext2D, art: Art, onMenu: () => void) {
+  constructor(
+    ctx: CanvasRenderingContext2D,
+    art: Art,
+    onMenu: () => void,
+    best: Best = createBest(browserStore()),
+  ) {
     this.ctx = ctx;
     this.art = art;
     this.onMenu = onMenu;
+    this.best = best;
     this.reset(2);
   }
 
@@ -104,11 +113,20 @@ export class Game {
       this.toMenu();
       return true;
     }
+    if (code === "KeyM") {
+      sound.toggleMute(); // local only, even online
+      return true;
+    }
     if (this.mode === "guest") {
-      if (!(code in KEYS) && !isRestartKey(code)) return false;
+      if (!(code in KEYS) && !isRestartKey(code) && code !== "KeyP") return false;
       this.onSend?.(code);
       return true;
     }
+    if (code === "KeyP") {
+      this.togglePause();
+      return true;
+    }
+    if (this.phase === "paused") return false;
     if (this.phase !== "playing") {
       if (!isRestartKey(code)) return false;
       this.play(this.mode);
@@ -125,12 +143,19 @@ export class Game {
   /** Host only: a key the guest pressed. The guest is always P2. */
   handleRemoteKey(code: string): void {
     if (this.mode !== "host") return;
+    if (code === "KeyP") return this.togglePause();
+    if (this.phase === "paused") return;
     if (this.phase !== "playing") {
       if (isRestartKey(code)) this.play("host");
       return;
     }
     const binding = KEYS[code];
     if (binding) this.setInput(1, binding[1]);
+  }
+
+  private togglePause(): void {
+    if (this.phase === "playing") this.phase = "paused";
+    else if (this.phase === "paused") this.phase = "playing";
   }
 
   setInput(player: number, dir: Dir): void {
@@ -163,7 +188,7 @@ export class Game {
 
   /** One fixed game tick: move, eat, check hits. Public so tests can drive it. */
   step(): void {
-    if (this.mode === "guest") return; // the host decides everything
+    if (this.mode === "guest" || this.phase !== "playing") return; // the host decides; nothing moves when paused
     const active = this.players.filter((p) => !p.isOut);
     for (const p of active) {
       p.update(this.grid);
@@ -177,8 +202,14 @@ export class Game {
     const caught = active.filter((p) => this.ghosts.some((g) => g.touches(p)));
     if (caught.length > 0) this.catchPlayers(caught);
 
-    if (this.players.every((p) => p.isOut)) this.phase = "over";
-    else if (this.foodLeft === 0) this.phase = "won";
+    if (this.players.every((p) => p.isOut)) this.finish("over");
+    else if (this.foodLeft === 0) this.finish("won");
+  }
+
+  /** End of a round. Solo scores count toward the best score. */
+  private finish(phase: "over" | "won"): void {
+    this.phase = phase;
+    this.newBest = this.mode === "solo" && this.best.record(this.players[0].score);
   }
 
   /** Each caught player loses a life and goes home. Ghosts go home too, for a fair restart. */
@@ -201,8 +232,14 @@ export class Game {
     this.players.filter((p) => !p.isOut).forEach((p) => p.draw(ctx, art.pacman));
     drawHud(ctx, this.players.map((p) => ({ score: p.score, lives: p.lives })), art.pacman);
 
-    if (this.phase === "over") drawOverlay(ctx, "GAME OVER", "ENTER: RETRY / ESC: MENU");
-    if (this.phase === "won") drawOverlay(ctx, "CLEARED!", this.winnerText());
+    if (this.phase === "paused") drawOverlay(ctx, "PAUSED", "P: RESUME / ESC: MENU");
+    if (this.phase === "over") drawOverlay(ctx, "GAME OVER", "ENTER: RETRY / ESC: MENU", this.bestText());
+    if (this.phase === "won") drawOverlay(ctx, "CLEARED!", this.winnerText(), this.bestText());
+  }
+
+  private bestText(): string | undefined {
+    if (this.mode !== "solo") return undefined;
+    return this.newBest ? "NEW BEST!" : `BEST ${this.best.get()}`;
   }
 
   private winnerText(): string {

@@ -113,7 +113,7 @@ npm run test:browser    # headless Chrome smoke test against :4173
 | [Dependabot](.github/dependabot.yml) | weekly | update PRs for npm packages and Actions; CI runs on each |
 | Vercel | push to `main` (once the Vercel GitHub app is installed on this repo) | production deploy to [pakuman.vercel.app](https://pakuman.vercel.app); a preview link on every PR |
 
-To cut a release:
+To cut a release, optionally write `docs/releases/<tag>.md` first. Without it, the release gets a short default note plus GitHub's list of merged PRs.
 
 ```bash
 git tag v2.0.1 && git push origin v2.0.1

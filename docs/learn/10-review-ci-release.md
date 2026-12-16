@@ -26,9 +26,14 @@ Ship it: put the game online, check every change automatically, cut versioned re
 
 ## Step 1: shrink what you ship
 
-The background music was a 1-hour, 72 MB mp3. Every online player would stream it. It was cut to 3 minutes and re-encoded with the macOS built-in `afconvert`:
+The background music was a 1-hour, 72 MB mp3. Every online player would stream it. There was no ffmpeg on the machine, so it took two steps:
+
+1. **Trim.** An mp3 is a chain of small frames, so the first 3 minutes can be cut out by bytes. A short Python script skipped the ID3 tag, kept 180 s x 160 kbit/s of data, and cut at the next frame start (bytes `FF Ex`), giving `music-3min.mp3`.
+2. **Re-encode** with the macOS built-in `afconvert`, which also writes a correct duration header:
 
 ```bash
+git show 16652cd:assets/sounds/Pacma.mp3 > Pacma.mp3   # the original
+# (trim to music-3min.mp3 as in step 1)
 afconvert -f m4af -d aac -b 96000 music-3min.mp3 public/assets/sounds/music.m4a
 # 72 MB -> 2.4 MB
 ```
@@ -103,7 +108,7 @@ And every incoming message now goes through `parseMessage()`. It checks the type
 
 ## Step 5: releases
 
-`.github/workflows/release.yml` runs when a tag like `v2.0.0` is pushed. It runs the checks again, zips `dist/`, and publishes a GitHub Release. The notes come from `docs/releases/<tag>.md`, followed by GitHub's list of merged PRs.
+`.github/workflows/release.yml` runs when a tag like `v2.0.0` is pushed. It runs typecheck, unit tests and build again (the browser smoke test already ran in CI on the PR), zips `dist/`, and publishes a GitHub Release. The notes come from `docs/releases/<tag>.md`, followed by GitHub's list of merged PRs.
 
 ```bash
 git tag v2.0.0

@@ -14,6 +14,7 @@ const store = browserStore();
 const canPlay = () => typeof Audio !== "undefined";
 let music: HTMLAudioElement | undefined;
 let muted = store.getItem(MUTE_KEY) === "1";
+let musicOn = false; // true between startMusic() and stopMusic()
 const playing = new Set<HTMLAudioElement>();
 
 const getMusic = () => (music ??= Object.assign(new Audio(url("music.m4a")), { loop: true, volume: 0.4 }));
@@ -24,17 +25,27 @@ export const sound = {
    * callback, and some browsers (Safari) only allow audio an earlier click touched.
    */
   unlock(): void {
-    if (!canPlay()) return;
+    if (muted || !canPlay()) return;
     const m = getMusic();
-    m.play().then(() => m.pause(), () => {});
+    m.volume = 0; // silent probe
+    m.play().then(
+      () => {
+        m.volume = 0.4;
+        if (!musicOn) m.pause(); // the game may have started music meanwhile: keep it
+      },
+      () => (m.volume = 0.4),
+    );
   },
   startMusic(): void {
     if (!canPlay()) return;
     const m = getMusic();
+    musicOn = true;
+    m.volume = 0.4;
     m.currentTime = 0;
     if (!muted) m.play().catch(() => {});
   },
   stopMusic(): void {
+    musicOn = false;
     music?.pause();
   },
   /** Mute or unmute everything, effects that are already playing too. Remembered for the next visit. */

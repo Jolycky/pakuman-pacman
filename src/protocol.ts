@@ -1,3 +1,4 @@
+import { TILE } from "./constants";
 import { COLS, EMPTY, FOOD, ROWS, WALL } from "./map";
 import type { GhostState, PacState, Phase, State } from "./state";
 
@@ -11,8 +12,8 @@ export type Message = { t: "state"; s: State } | { t: "key"; code: string } | { 
 const PHASES: readonly Phase[] = ["menu", "playing", "paused", "over", "won"];
 const TILES = new Set([0, WALL, FOOD, EMPTY]);
 const MAX_KEY_LENGTH = 32;
-const MAX_X = COLS * 20;
-const MAX_Y = ROWS * 20;
+const MAX_X = COLS * TILE;
+const MAX_Y = ROWS * TILE;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);

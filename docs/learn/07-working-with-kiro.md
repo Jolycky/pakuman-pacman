@@ -16,7 +16,7 @@ Show how this project was steered: what was asked, what Kiro did with it, and wh
 | 6 | goal loop | phase 5 online rooms, test-first, checked with two real browsers | `5286526` |
 | 7 | goal loop | phase 6 pause, mute, best score, test-first | `3b3be63` |
 | 8 | "cut music to a loop and deploy" | 3-minute AAC loop, Vercel production deploy | `7d825e6` |
-| 9 | "GitHub release, CI/CD, unit testing and automation" | CI, Release and Dependabot workflows, PR to the old repo with both histories kept | `8997ed0` and later |
+| 9 | "GitHub release, CI/CD, unit testing and automation" | CI, Release and Dependabot workflows (`fb8dd85`), old-history merge (`9b9623e`), review fixes (`8997ed0`) | see left |
 | 10 | "update README and releases with what I learned, generate images" | new README, release notes, screenshots and diagrams, chapter 10 | see `git log` |
 
 ## Habits that worked

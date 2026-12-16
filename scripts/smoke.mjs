@@ -84,14 +84,21 @@ try {
   await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 640, height: 900, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url });
-  await sleep(2000);
+  const waitFor = async (expr, ms = 15000) => {
+    for (let t = 0; t < ms; t += 200) {
+      if (await js(expr)) return true;
+      await sleep(200);
+    }
+    return false;
+  };
+  const board = (key) => js(`document.getElementById('game').dataset.${key}`);
 
   const checks = {};
-  checks["menu shows, Solo has focus"] = (await js("document.activeElement.textContent")) === "Solo";
+  checks["menu shows, Solo has focus"] = await waitFor("document.activeElement?.textContent === 'Solo'");
   await shot("menu");
   await key("Enter");
   await sleep(400);
-  checks["Enter starts Solo"] = await menuHidden();
+  checks["Enter starts Solo (1 player)"] = (await menuHidden()) && (await board("players")) === "1";
   await key("ArrowDown");
   await sleep(1500);
   await shot("solo");
@@ -100,14 +107,18 @@ try {
   checks["Esc returns to menu"] = !(await menuHidden());
   await js("document.querySelector('[data-mode=local]').click()");
   await sleep(400);
-  checks["Local 2P starts"] = await menuHidden();
+  checks["Local 2P starts (2 players)"] = (await menuHidden()) && (await board("players")) === "2";
   await key("KeyS");
   await key("ArrowLeft");
   await sleep(2500);
   await shot("local");
   await key("KeyP");
   await sleep(300);
+  checks["P pauses"] = (await board("phase")) === "paused";
   await shot("paused");
+  await key("KeyP");
+  await sleep(300);
+  checks["P resumes"] = (await board("phase")) === "playing";
   checks["no page errors"] = errors.length === 0;
 
   for (const [name, ok] of Object.entries(checks)) console.log(`${ok ? "PASS" : "FAIL"}  ${name}`);

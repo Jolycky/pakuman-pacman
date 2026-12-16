@@ -227,6 +227,9 @@ export class Game {
 
   private draw(): void {
     const { ctx, art } = this;
+    // Visible to the browser smoke test (and DevTools) without reading pixels.
+    ctx.canvas.dataset.phase = this.phase;
+    ctx.canvas.dataset.players = String(this.players.length);
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     drawWalls(ctx, this.grid);

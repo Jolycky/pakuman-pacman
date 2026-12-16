@@ -44,6 +44,7 @@ jobs:
           path: smoke-screens/
           retention-days: 14
       - name: Upload coverage report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage

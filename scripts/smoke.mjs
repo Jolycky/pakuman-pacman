@@ -29,13 +29,18 @@ const chrome = spawn(
     "--no-first-run",
     "about:blank",
   ],
-  { stdio: "ignore" },
+  { stdio: ["ignore", "ignore", "pipe"] },
 );
+// Keep Chrome's last error lines, to explain a failed start.
+let chromeLog = "";
+chrome.stderr.on("data", (d) => (chromeLog = (chromeLog + d).slice(-2000)));
+chrome.on("error", (err) => (chromeLog += `\nspawn failed: ${err.message}`));
 
 let ws;
 try {
   let page;
-  for (let i = 0; i < 40 && !page; i++) {
+  // A cold CI runner can take well over 10 s to start Chrome the first time.
+  for (let i = 0; i < 160 && !page; i++) {
     await sleep(250);
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
@@ -44,7 +49,7 @@ try {
       /* Chrome still starting */
     }
   }
-  if (!page) throw new Error("Chrome did not start");
+  if (!page) throw new Error(`Chrome did not start within 40 s (${CHROME}).\n${chromeLog}`);
 
   ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
